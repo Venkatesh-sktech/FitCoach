@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitCoach — Agentic AI Fitness Coach CLI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>FitCoach</h1>
+          <span class="brand-tag">Agentic AI CLI</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-item active" data-section="overview">
+          <span class="nav-icon">◈</span>
+          <span>Dashboard Overview</span>
+        </button>
+        <button class="nav-item" data-section="profile">
+          <span class="nav-icon">◉</span>
+          <span>User Profile</span>
+        </button>
+        <button class="nav-item" data-section="workout">
+          <span class="nav-icon">⚡</span>
+          <span>Weekly Workout</span>
+        </button>
+        <button class="nav-item" data-section="diet">
+          <span class="nav-icon">🥗</span>
+          <span>Diet Plan</span>
+        </button>
+        <button class="nav-item" data-section="progress">
+          <span class="nav-icon">📈</span>
+          <span>Progress Tracking</span>
+        </button>
+        <button class="nav-item" data-section="recommendations">
+          <span class="nav-icon">🤖</span>
+          <span>AI Recommendations</span>
+        </button>
+        <button class="nav-item" data-section="terminal">
+          <span class="nav-icon">&gt;_</span>
+          <span>CLI Terminal</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="engine-status-card">
+          <div class="engine-dot-row">
+            <span id="engineStatusDot" class="status-dot local"></span>
+            <span id="engineModeLabel">Rule-Based Agents</span>
+          </div>
+          <p class="engine-subtext" id="engineSubtext">Offline local simulation active. No API key required.</p>
+          <button id="openApiSettingsBtn" class="btn btn-ghost btn-sm full-width">
+            Configure Optional AI API
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Toggle Menu">
+            ☰
+          </button>
+          <div>
+            <h2 id="pageTitle" class="page-title">Dashboard Overview</h2>
+            <p id="pageSubtitle" class="page-subtitle">Your 5-agent adaptive fitness command center</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button id="quickDemoBtn" class="btn btn-outline btn-sm" title="Load sample profile & progress">
+            Load Demo Data
+          </button>
+          <button id="quickRunAgentsBtn" class="btn btn-primary btn-sm">
+            ⚡ Run Agent Pipeline
+          </button>
+        </div>
+      </header>
+
+      <!-- Notification Toast Container -->
+      <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+      <!-- Content Views -->
+      <main class="content-area">
+        <!-- 1. DASHBOARD OVERVIEW -->
+        <section id="section-overview" class="dashboard-section active">
+          <div class="hero-banner card">
+            <div class="hero-info">
+              <span class="badge badge-blue" id="heroGoalBadge">Goal: Not Configured</span>
+              <h3 id="heroGreeting">Welcome to FitCoach Agentic CLI</h3>
+              <p id="heroSummary">
+                Complete your User Profile or run <code>create-plan</code> in the CLI Terminal to activate all 5 cooperating fitness agents.
+              </p>
+              <div class="hero-cta-group">
+                <button class="btn btn-primary" data-jump="profile">Setup Profile &amp; Generate Plan</button>
+                <button class="btn btn-secondary" data-jump="terminal">Open CLI Terminal</button>
+              </div>
+            </div>
+            <div class="hero-metrics">
+              <div class="mini-ring-card">
+                <span class="mini-label">Daily Target</span>
+                <strong id="overviewCalories">-- kcal</strong>
+                <small id="overviewMacros">P: --g · C: --g · F: --g</small>
+              </div>
+              <div class="mini-ring-card">
+                <span class="mini-label">Weekly Split</span>
+                <strong id="overviewWorkoutDays">-- Days/wk</strong>
+                <small id="overviewSplitType">Awaiting analysis</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="kpi-grid">
+            <div class="kpi-card card">
+              <div class="kpi-header">
+                <span>Current Weight</span>
+                <span class="kpi-badge green" id="kpiWeightDelta">--</span>
+              </div>
+              <div class="kpi-value" id="kpiCurrentWeight">-- kg</div>
+              <div class="kpi-foot" id="kpiBmiText">BMI: --</div>
+            </div>
+
+            <div class="kpi-card card">
+              <div class="kpi-header">
+                <span>Workout Adherence</span>
+                <span class="kpi-badge blue" id="kpiStreakBadge">0 streak</span>
+              </div>
+              <div class="kpi-value" id="kpiAdherence">0%</div>
+              <div class="progress-track">
+                <div id="kpiAdherenceBar" class="progress-fill green" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="kpi-card card">
+              <div class="kpi-header">
+                <span>Avg Energy Level</span>
+                <span class="kpi-badge blue" id="kpiEnergyBadge">-- / 10</span>
+              </div>
+              <div class="kpi-value" id="kpiEnergyAvg">--</div>
+              <div class="progress-track">
+                <div id="kpiEnergyBar" class="progress-fill blue" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="kpi-card card">
+              <div class="kpi-header">
+                <span>Daily Water Intake</span>
+                <span class="kpi-badge green" id="kpiWaterGoalBadge">Goal: 3.0L</span>
+              </div>
+              <div class="kpi-value" id="kpiWaterToday">-- L</div>
+              <div class="progress-track">
+                <div id="kpiWaterBar" class="progress-fill blue" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agent Pipeline Status + Today's Snapshot -->
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Multi-Agent System Status</h3>
+                <span class="badge badge-green">5 Active Agents</span>
+              </div>
+              <div id="overviewAgentsList" class="agent-mini-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Today's Action Snapshot</h3>
+                <span id="todayDayLabel" class="badge badge-blue">Today</span>
+              </div>
+              <div id="todaySnapshot" class="snapshot-box">
+                <p class="muted">No active workout or meal plan yet. Create a plan to see today's schedule.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. USER PROFILE -->
+        <section id="section-profile" class="dashboard-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Athlete Profile &amp; Preferences</h3>
+                <p class="muted">Saved locally in your browser via LocalStorage. Used by all 5 FitCoach agents.</p>
+              </div>
+              <span id="profileSavedBadge" class="badge badge-green">Ready</span>
+            </div>
+
+            <form id="profileForm" novalidate>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="profName">Full Name *</label>
+                  <input type="text" id="profName" placeholder="e.g., Alex Morgan" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="profAge">Age (years) *</label>
+                  <input type="number" id="profAge" min="13" max="100" placeholder="e.g., 27" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="profGender">Gender (Optional)</label>
+                  <select id="profGender">
+                    <option value="prefer_not_to_say">Prefer not to say</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="non_binary">Non-binary</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="profHeight">Height (cm) *</label>
+                  <input type="number" id="profHeight" min="100" max="250" step="0.1" placeholder="e.g., 175" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="profWeight">Current Weight (kg) *</label>
+                  <input type="number" id="profWeight" min="30" max="300" step="0.1" placeholder="e.g., 78.5" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="profExperience">Fitness Experience *</label>
+                  <select id="profExperience" required>
+                    <option value="beginner">Beginner (0–6 months)</option>
+                    <option value="intermediate">Intermediate (6–24 months)</option>
+                    <option value="advanced">Advanced (2+ years)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="profGoal">Primary Fitness Goal *</label>
+                  <select id="profGoal" required>
+                    <option value="weight_loss">Weight Loss</option>
+                    <option value="muscle_gain">Muscle Gain</option>
+                    <option value="weight_maintenance">Weight Maintenance</option>
+                    <option value="improve_fitness">Improve Fitness</option>
+                    <option value="improve_strength">Improve Strength</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="profWorkoutDays">Available Workout Days / Week *</label>
+                  <select id="profWorkoutDays" required>
+                    <option value="2">2 Days / Week</option>
+                    <option value="3">3 Days / Week</option>
+                    <option value="4" selected>4 Days / Week</option>
+                    <option value="5">5 Days / Week</option>
+                    <option value="6">6 Days / Week</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="profFoodPref">Food Preference *</label>
+                  <select id="profFoodPref" required>
+                    <option value="balanced">Balanced (Omnivore)</option>
+                    <option value="high_protein">High-Protein Omnivore</option>
+                    <option value="vegetarian">Vegetarian</option>
+                    <option value="vegan">Vegan</option>
+                    <option value="pescatarian">Pescatarian</option>
+                    <option value="low_carb">Low-Carb / Keto-Friendly</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="profEquipment">Available Workout Equipment *</label>
+                  <select id="profEquipment" required>
+                    <option value="bodyweight">Bodyweight Only (Home)</option>
+                    <option value="dumbbells">Dumbbells &amp; Bench</option>
+                    <option value="resistance_bands">Resistance Bands</option>
+                    <option value="kettlebells">Kettlebells &amp; Pull-up Bar</option>
+                    <option value="full_gym">Full Commercial Gym</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group full-span">
+                <label>Dietary Restrictions &amp; Allergies</label>
+                <div class="checkbox-pills" id="restrictionCheckboxes">
+                  <label class="pill-check"><input type="checkbox" value="dairy_free" /> Dairy-Free</label>
+                  <label class="pill-check"><input type="checkbox" value="gluten_free" /> Gluten-Free</label>
+                  <label class="pill-check"><input type="checkbox" value="nut_free" /> Nut Allergy</label>
+                  <label class="pill-check"><input type="checkbox" value="egg_free" /> Egg-Free</label>
+                  <label class="pill-check"><input type="checkbox" value="soy_free" /> Soy-Free</label>
+                  <label class="pill-check"><input type="checkbox" value="shellfish_free" /> Shellfish-Free</label>
+                </div>
+                <input type="text" id="profRestrictionsNotes" class="mt-sm" placeholder="Other allergies or foods to avoid (comma-separated, e.g., mushrooms, spicy food)" />
+              </div>
+
+              <div id="profileErrorBox" class="form-error hidden" role="alert"></div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                  Save Profile &amp; Generate 7-Day Plans
+                </button>
+                <button type="button" id="resetProfileBtn" class="btn btn-danger-outline">
+                  Reset All Data
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. WEEKLY WORKOUT SCHEDULE -->
+        <section id="section-workout" class="dashboard-section">
+          <div class="section-toolbar card">
+            <div>
+              <h3>7-Day Personalized Workout Schedule</h3>
+              <p id="workoutPlanSummary" class="muted">Generate a profile plan to unlock your tailored weekly split.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="regenWorkoutBtn" class="btn btn-secondary btn-sm">Regenerate Workout</button>
+            </div>
+          </div>
+
+          <div id="workoutGrid" class="workout-grid">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- 4. DIET PLAN -->
+        <section id="section-diet" class="dashboard-section">
+          <div class="section-toolbar card">
+            <div>
+              <h3>7-Day Personalized Nutrition Plan</h3>
+              <p id="dietPlanSummary" class="muted">Tailored calories, macros, and allergy-safe meals.</p>
+            </div>
+            <div id="macroSummaryBadges" class="macro-pills"></div>
+          </div>
+
+          <!-- Day Selector Tabs -->
+          <div id="dietDayTabs" class="day-tabs" role="tablist"></div>
+
+          <div id="dietDayContainer" class="diet-day-container">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- 5. PROGRESS TRACKING -->
+        <section id="section-progress" class="dashboard-section">
+          <div class="two-col-grid progress-top-grid">
+            <!-- Log Daily Progress Form -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Log Daily Progress</h3>
+                <span class="badge badge-green">Auto-Analyzed</span>
+              </div>
+              <form id="progressForm" novalidate>
+                <div class="form-grid compact-grid">
+                  <div class="form-group">
+                    <label for="progDate">Date *</label>
+                    <input type="date" id="progDate" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="progWeight">Current Weight (kg) *</label>
+                    <input type="number" id="progWeight" min="30" max="300" step="0.1" placeholder="e.g., 77.8" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="progWorkoutStatus">Daily Workout Status *</label>
+                    <select id="progWorkoutStatus" required>
+                      <option value="completed">Completed</option>
+                      <option value="partial">Partially Completed</option>
+                      <option value="missed">Missed Workout</option>
+                      <option value="rest">Scheduled Rest Day</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="progWater">Water Intake (Liters) *</label>
+                    <input type="number" id="progWater" min="0" max="10" step="0.1" placeholder="e.g., 2.8" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="progActivity">Daily Activity (Steps) *</label>
+                    <input type="number" id="progActivity" min="0" max="60000" step="100" placeholder="e.g., 8500" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="progEnergy">Energy Level (1–10): <strong id="progEnergyVal">7</strong></label>
+                    <input type="range" id="progEnergy" min="1" max="10" value="7" />
+                  </div>
+                </div>
+
+                <div class="form-group full-span">
+                  <label for="progNotes">Progress Notes (Optional)</label>
+                  <textarea id="progNotes" rows="2" placeholder="How did you feel? Soreness, sleep, strength PRs, cravings..."></textarea>
+                </div>
+
+                <div id="progressErrorBox" class="form-error hidden" role="alert"></div>
+
+                <button type="submit" class="btn btn-primary full-width">
+                  Record Progress &amp; Run Monitoring Agent
+                </button>
+              </form>
+            </div>
+
+            <!-- Goal Bars & Summary -->
+            <div class="card">
+              <div class="card-header">
+                <h3>Performance &amp; Recovery Bars</h3>
+                <span class="badge badge-blue" id="progressCountBadge">0 Logs</span>
+              </div>
+              <div id="progressBarsContainer" class="progress-bars-stack"></div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="two-col-grid">
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Weight Trend (kg)</h3>
+                <span class="muted small-text">Chronological logs</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="weightChart" width="540" height="240"></canvas>
+              </div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-header">
+                <h3>Energy &amp; Hydration Trend</h3>
+                <span class="muted small-text">Energy (1-10) vs Water (L)</span>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="wellnessChart" width="540" height="240"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- History Table -->
+          <div class="card">
+            <div class="card-header">
+              <h3>Recorded Progress History</h3>
+              <button id="clearProgressBtn" class="btn btn-ghost btn-sm">Clear Logs</button>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Weight</th>
+                    <th>Workout</th>
+                    <th>Water</th>
+                    <th>Activity</th>
+                    <th>Energy</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="progressTableBody">
+                  <tr><td colspan="7" class="muted center-cell">No progress records logged yet.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. AI RECOMMENDATIONS & AGENTIC WORKFLOW -->
+        <section id="section-recommendations" class="dashboard-section">
+          <div class="card architecture-banner">
+            <div class="card-header">
+              <div>
+                <h3>Agentic AI Workflow &amp; Plan Adjustment Engine</h3>
+                <p class="muted">
+                  <strong>Simulation Notice:</strong> By default, FitCoach runs a transparent <em>deterministic rule-based multi-agent simulation</em> locally in JavaScript. You can optionally connect an external LLM API key for generative natural-language coaching.
+                </p>
+              </div>
+              <div class="toolbar-actions">
+                <button id="runAgentsDeepBtn" class="btn btn-primary btn-sm">Run All 5 Agents</button>
+                <button id="applyAdjustmentBtn" class="btn btn-secondary btn-sm">Apply Recommended Adjustment</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Agent Cards -->
+          <div id="agentCardsGrid" class="agent-grid"></div>
+
+          <!-- Automatic Plan Adjustment Recommendations -->
+          <div class="two-col-grid">
+            <div class="card">
+              <div class="card-header">
+                <h3>Automatic Plan Adjustment Alerts</h3>
+                <span id="adjustmentStatusBadge" class="badge badge-green">On Track</span>
+              </div>
+              <div id="adjustmentsList" class="adjustments-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3>Agent Execution Trace Log</h3>
+                <span class="badge badge-blue">Pipeline Feed</span>
+              </div>
+              <div id="agentTraceLog" class="trace-log"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. CLI TERMINAL -->
+        <section id="section-terminal" class="dashboard-section">
+          <div class="terminal-wrapper card">
+            <div class="terminal-topbar">
+              <div class="terminal-dots">
+                <span class="dot red"></span>
+                <span class="dot yellow"></span>
+                <span class="dot green"></span>
+                <span class="terminal-title">fitcoach-cli — agentic-fitness-shell (v1.0)</span>
+              </div>
+              <div class="terminal-quick-cmds">
+                <button class="cmd-chip" data-cmd="help">help</button>
+                <button class="cmd-chip" data-cmd="create-plan">create-plan</button>
+                <button class="cmd-chip" data-cmd="show-workout">show-workout</button>
+                <button class="cmd-chip" data-cmd="show-diet">show-diet</button>
+                <button class="cmd-chip" data-cmd="track-progress">track-progress</button>
+                <button class="cmd-chip" data-cmd="analyze-progress">analyze-progress</button>
+                <button class="cmd-chip" data-cmd="adjust-plan">adjust-plan</button>
+                <button class="cmd-chip" data-cmd="reset">reset</button>
+              </div>
+            </div>
+
+            <div id="terminalOutput" class="terminal-output" tabindex="0" aria-live="polite"></div>
+
+            <form id="terminalForm" class="terminal-input-row">
+              <span class="terminal-prompt">fitcoach@cli:~$</span>
+              <input
+                type="text"
+                id="terminalInput"
+                class="terminal-input"
+                placeholder="Type a command (e.g. help, create-plan, show-workout monday, track-progress --weight=76 --energy=8)..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button type="submit" class="btn btn-primary btn-sm">Execute</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Optional AI API Configuration Modal -->
+  <div id="apiModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-backdrop" id="closeApiModalBackdrop"></div>
+    <div class="modal-content card">
+      <div class="card-header">
+        <h3 id="apiModalTitle">Optional LLM API Integration</h3>
+        <button id="closeApiModalBtn" class="icon-btn" aria-label="Close">✕</button>
+      </div>
+      <p class="muted small-text">
+        FitCoach works 100% locally using rule-based agents. Optionally provide an OpenAI-compatible API endpoint &amp; key to enhance AI recommendations with live LLM insights (stored only in your browser's LocalStorage).
+      </p>
+      <form id="apiSettingsForm">
+        <div class="form-group">
+          <label for="apiModeSelect">AI Engine Mode</label>
+          <select id="apiModeSelect">
+            <option value="local">Local Rule-Based Simulation (Free, Offline)</option>
+            <option value="openai_compatible">Optional OpenAI-Compatible LLM API</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="apiEndpointInput">API Endpoint URL</label>
+          <input type="url" id="apiEndpointInput" placeholder="https://api.openai.com/v1/chat/completions" />
+        </div>
+        <div class="form-group">
+          <label for="apiModelInput">Model Name</label>
+          <input type="text" id="apiModelInput" placeholder="gpt-4o-mini" />
+        </div>
+        <div class="form-group">
+          <label for="apiKeyInput">API Key (Optional)</label>
+          <input type="password" id="apiKeyInput" placeholder="sk-..." />
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save AI Settings</button>
+          <button type="button" id="disableApiBtn" class="btn btn-ghost">Use Local Simulation Only</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

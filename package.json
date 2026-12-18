@@ -1,0 +1,20 @@
+{
+  "name": "fitcoach",
+  "version": "1.0.0",
+  "description": "FitCoach is a local-first, responsive web dashboard and simulated CLI terminal powered by a **5-agent fitness architecture** built purely with **HTML5, CSS3, Vanilla JavaScript, and LocalStorage**—no paid API or external framework required.",
+  "main": "script.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@google/genai": "^3.8.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}
